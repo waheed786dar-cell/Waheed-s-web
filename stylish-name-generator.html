@@ -1,0 +1,902 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>✦ Stylish Name Generator</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@400;700;900&family=Rajdhani:wght@300;400;500;600;700&family=Orbitron:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --gold: #f5c842;
+    --gold2: #e0a010;
+    --glow: #ffe066;
+    --bg: #0a0a0f;
+    --bg2: #12121c;
+    --bg3: #1a1a2e;
+    --card: #16162a;
+    --border: #2e2e55;
+    --text: #e8e8ff;
+    --muted: #7070a0;
+    --accent: #7b5ea7;
+    --accent2: #a855f7;
+    --red: #ff4466;
+    --cyan: #00e5ff;
+    --green: #39ff7a;
+  }
+
+  * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+
+  html, body {
+    min-height: 100vh;
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Rajdhani', sans-serif;
+    overflow-x: hidden;
+  }
+
+  /* USER-SELECT NONE for all non-output UI text */
+  body { user-select: none; -webkit-user-select: none; }
+  .output-card .name-text { user-select: none; -webkit-user-select: none; }
+
+  /* Animated background */
+  .bg-layer {
+    position: fixed; inset: 0; z-index: 0; pointer-events: none;
+    background:
+      radial-gradient(ellipse 60% 40% at 20% 10%, #1a0a3a55 0%, transparent 70%),
+      radial-gradient(ellipse 50% 50% at 80% 90%, #0a1a3a55 0%, transparent 70%),
+      radial-gradient(ellipse 80% 30% at 50% 50%, #0d0d1f 0%, transparent 100%);
+  }
+  .stars {
+    position: fixed; inset: 0; z-index: 0; pointer-events: none;
+    background-image:
+      radial-gradient(1px 1px at 10% 15%, #fff9 0%, transparent 100%),
+      radial-gradient(1px 1px at 30% 70%, #fff6 0%, transparent 100%),
+      radial-gradient(1.5px 1.5px at 55% 25%, #ffd70088 0%, transparent 100%),
+      radial-gradient(1px 1px at 75% 55%, #fff5 0%, transparent 100%),
+      radial-gradient(1px 1px at 90% 10%, #fff7 0%, transparent 100%),
+      radial-gradient(1px 1px at 5% 85%, #fff4 0%, transparent 100%),
+      radial-gradient(1px 1px at 45% 90%, #fff6 0%, transparent 100%),
+      radial-gradient(1.5px 1.5px at 65% 80%, #a78bfa55 0%, transparent 100%),
+      radial-gradient(1px 1px at 85% 40%, #fff5 0%, transparent 100%),
+      radial-gradient(1px 1px at 20% 50%, #00e5ff33 0%, transparent 100%);
+    animation: twinkle 5s ease-in-out infinite alternate;
+  }
+  @keyframes twinkle {
+    0% { opacity: 0.7; }
+    100% { opacity: 1; }
+  }
+
+  .wrapper {
+    position: relative; z-index: 1;
+    min-height: 100vh;
+    padding: 0 0 60px 0;
+    display: flex; flex-direction: column; align-items: center;
+  }
+
+  /* HEADER */
+  .header {
+    width: 100%; padding: 28px 20px 0 20px;
+    text-align: center;
+    position: relative;
+  }
+  .header-badge {
+    display: inline-block;
+    background: linear-gradient(90deg, #7b5ea7, #a855f7, #f5c842, #a855f7, #7b5ea7);
+    background-size: 300% 100%;
+    animation: shimmer 3s linear infinite;
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    background-clip: text;
+    font-family: 'Orbitron', sans-serif;
+    font-size: 10px; font-weight: 700; letter-spacing: 4px;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+  @keyframes shimmer {
+    0% { background-position: 100% 0; }
+    100% { background-position: -100% 0; }
+  }
+  .header h1 {
+    font-family: 'Cinzel Decorative', serif;
+    font-size: clamp(22px, 7vw, 34px);
+    font-weight: 900;
+    background: linear-gradient(135deg, #f5c842 0%, #fff9cc 40%, #e0a010 70%, #ffe066 100%);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    background-clip: text;
+    line-height: 1.2;
+    text-shadow: none;
+    filter: drop-shadow(0 0 18px #f5c84288);
+  }
+  .header-sub {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 13px; font-weight: 500; color: var(--muted);
+    letter-spacing: 2px; margin-top: 6px; text-transform: uppercase;
+  }
+  .header-line {
+    width: 80px; height: 2px; margin: 14px auto 0;
+    background: linear-gradient(90deg, transparent, var(--gold), transparent);
+    border-radius: 2px;
+  }
+
+  /* DEV BADGE */
+  .dev-badge {
+    margin-top: 10px;
+    display: inline-flex; align-items: center; gap: 6px;
+    background: linear-gradient(135deg, #1e1e35, #2a1a3e);
+    border: 1px solid #3a2a5a;
+    border-radius: 30px;
+    padding: 5px 14px;
+    font-size: 11px; color: var(--muted); letter-spacing: 1px;
+  }
+  .dev-badge span { color: var(--accent2); font-weight: 700; }
+
+  /* MAIN CARD */
+  .main-card {
+    width: calc(100% - 32px); max-width: 480px;
+    margin: 24px auto 0;
+    background: linear-gradient(135deg, #16162a 60%, #1e1235 100%);
+    border: 1px solid #2e2e5580;
+    border-radius: 24px;
+    padding: 24px 20px 20px;
+    box-shadow: 0 8px 40px #00000088, 0 0 0 1px #f5c84210, inset 0 1px 0 #ffffff08;
+    position: relative; overflow: hidden;
+  }
+  .main-card::before {
+    content: '';
+    position: absolute; top: 0; left: 0; right: 0; height: 2px;
+    background: linear-gradient(90deg, transparent, var(--gold), var(--accent2), var(--gold), transparent);
+    border-radius: 24px 24px 0 0;
+  }
+
+  /* INPUT SECTION */
+  .input-label {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 10px; font-weight: 600; letter-spacing: 3px;
+    color: var(--gold); text-transform: uppercase; margin-bottom: 10px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .input-label::before, .input-label::after {
+    content: ''; flex: 1; height: 1px;
+    background: linear-gradient(90deg, transparent, #f5c84240);
+  }
+  .input-label::after { background: linear-gradient(270deg, transparent, #f5c84240); }
+
+  .input-wrap {
+    position: relative; display: flex; align-items: center;
+  }
+  .name-input {
+    width: 100%;
+    background: #0d0d1f;
+    border: 1.5px solid #2e2e55;
+    border-radius: 14px;
+    padding: 16px 52px 16px 18px;
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 18px; font-weight: 600; color: var(--text);
+    outline: none;
+    transition: border-color 0.3s, box-shadow 0.3s;
+    letter-spacing: 1px;
+  }
+  .name-input::placeholder { color: #404070; font-weight: 400; font-size: 15px; }
+  .name-input:focus {
+    border-color: var(--gold);
+    box-shadow: 0 0 0 3px #f5c84218, 0 0 20px #f5c84215;
+  }
+  .clear-btn {
+    position: absolute; right: 14px;
+    background: none; border: none;
+    color: var(--muted); font-size: 18px; cursor: pointer;
+    padding: 6px; border-radius: 50%;
+    transition: color 0.2s, background 0.2s;
+    display: none;
+  }
+  .clear-btn.show { display: flex; align-items: center; justify-content: center; }
+  .clear-btn:active { background: #2e2e5560; color: var(--text); }
+
+  /* CHAR COUNT */
+  .char-bar {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-top: 8px;
+  }
+  .char-count { font-size: 11px; color: var(--muted); letter-spacing: 1px; }
+  .char-count span { color: var(--gold); font-weight: 700; }
+
+  /* STYLE FILTER CHIPS */
+  .filter-label {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 9px; font-weight: 600; letter-spacing: 3px;
+    color: var(--muted); text-transform: uppercase; margin: 18px 0 10px;
+  }
+  .chips-wrap {
+    display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 4px;
+  }
+  .chip {
+    padding: 6px 13px; border-radius: 30px; font-size: 12px; font-weight: 600;
+    border: 1.5px solid #2e2e55; background: #0d0d1f; color: var(--muted);
+    cursor: pointer; letter-spacing: 0.5px; transition: all 0.2s;
+    font-family: 'Rajdhani', sans-serif;
+  }
+  .chip.active {
+    border-color: var(--gold); color: var(--gold);
+    background: #f5c84215;
+    box-shadow: 0 0 10px #f5c84220;
+  }
+  .chip:active { transform: scale(0.95); }
+
+  /* GENERATE BUTTON */
+  .gen-btn {
+    width: 100%; margin-top: 20px;
+    padding: 17px;
+    background: linear-gradient(135deg, #7b2ff7, #f5c842 50%, #ff4466);
+    background-size: 200% 200%;
+    border: none; border-radius: 14px; cursor: pointer;
+    font-family: 'Cinzel Decorative', serif;
+    font-size: 15px; font-weight: 700; color: #fff;
+    letter-spacing: 1px;
+    box-shadow: 0 4px 24px #7b2ff760, 0 0 0 1px #f5c84230;
+    transition: all 0.3s; position: relative; overflow: hidden;
+    animation: gradAnim 4s ease infinite;
+  }
+  @keyframes gradAnim {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+  }
+  .gen-btn:active { transform: scale(0.97); box-shadow: 0 2px 12px #7b2ff740; }
+  .gen-btn.loading { pointer-events: none; opacity: 0.7; }
+  .gen-btn .btn-inner { display: flex; align-items: center; justify-content: center; gap: 10px; }
+  .btn-icon { font-size: 18px; animation: spin 0.6s linear; }
+  .gen-btn.loading .btn-text::after {
+    content: ''; display: inline-block;
+    animation: dots 1.2s steps(3, end) infinite;
+  }
+  @keyframes dots {
+    0% { content: ''; }
+    33% { content: '.'; }
+    66% { content: '..'; }
+    100% { content: '...'; }
+  }
+  @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+
+  /* STATS ROW */
+  .stats-row {
+    display: flex; gap: 8px; margin-top: 14px;
+  }
+  .stat-chip {
+    flex: 1; text-align: center;
+    background: #0d0d1f; border: 1px solid #2e2e55;
+    border-radius: 10px; padding: 10px 4px;
+  }
+  .stat-num { font-family: 'Orbitron', sans-serif; font-size: 18px; font-weight: 700; color: var(--gold); }
+  .stat-lbl { font-size: 10px; color: var(--muted); letter-spacing: 1px; margin-top: 2px; }
+
+  /* OUTPUT SECTION */
+  .output-section { width: calc(100% - 32px); max-width: 480px; margin: 20px auto 0; }
+
+  .output-header {
+    display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px;
+  }
+  .output-title {
+    font-family: 'Orbitron', sans-serif; font-size: 10px; font-weight: 700;
+    color: var(--gold); letter-spacing: 3px; text-transform: uppercase;
+  }
+  .copy-all-btn {
+    padding: 7px 14px; border-radius: 20px; border: 1.5px solid var(--accent2);
+    background: #1a0a3a; color: var(--accent2); font-size: 11px; font-weight: 700;
+    cursor: pointer; font-family: 'Rajdhani', sans-serif; letter-spacing: 1px;
+    display: flex; align-items: center; gap: 5px;
+    transition: all 0.2s;
+  }
+  .copy-all-btn:active { transform: scale(0.96); background: var(--accent2); color: #fff; }
+
+  /* OUTPUT CARDS */
+  .output-grid { display: flex; flex-direction: column; gap: 12px; }
+
+  .output-card {
+    background: linear-gradient(135deg, #12122066 60%, #1a103066 100%);
+    border: 1px solid #2e2e5560;
+    border-radius: 16px; padding: 16px;
+    position: relative; overflow: hidden;
+    backdrop-filter: blur(4px);
+    transition: border-color 0.25s, box-shadow 0.25s;
+    animation: fadeUp 0.4s ease both;
+  }
+  .output-card:active { border-color: var(--gold); }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .output-card::before {
+    content: ''; position: absolute; top: 0; left: 0; right: 0; height: 1px;
+    background: linear-gradient(90deg, transparent, var(--border), transparent);
+  }
+
+  .card-type-badge {
+    font-family: 'Orbitron', sans-serif; font-size: 8px; font-weight: 700;
+    letter-spacing: 2px; text-transform: uppercase; color: var(--muted);
+    margin-bottom: 8px; display: flex; align-items: center; gap: 6px;
+  }
+  .type-dot { width: 5px; height: 5px; border-radius: 50%; display: inline-block; }
+
+  .name-text {
+    font-size: clamp(15px, 4.5vw, 22px);
+    line-height: 1.45;
+    word-break: break-word;
+    letter-spacing: 1px;
+    padding-right: 48px;
+  }
+
+  .card-actions {
+    position: absolute; top: 12px; right: 12px;
+    display: flex; flex-direction: column; gap: 6px;
+  }
+  .copy-one-btn {
+    width: 34px; height: 34px; border-radius: 10px;
+    border: 1px solid #2e2e55; background: #0d0d1f;
+    color: var(--muted); font-size: 15px; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.2s;
+  }
+  .copy-one-btn:active { border-color: var(--green); color: var(--green); background: #00ff4415; }
+  .fav-btn {
+    width: 34px; height: 34px; border-radius: 10px;
+    border: 1px solid #2e2e55; background: #0d0d1f;
+    color: var(--muted); font-size: 15px; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.2s;
+  }
+  .fav-btn.faved { color: #ff4466; border-color: #ff4466; background: #ff446615; }
+
+  /* FAVORITES SECTION */
+  .favs-section { width: calc(100% - 32px); max-width: 480px; margin: 20px auto 0; }
+  .favs-header {
+    display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px;
+  }
+  .favs-title { font-family: 'Orbitron', sans-serif; font-size: 10px; font-weight: 700; color: #ff4466; letter-spacing: 3px; }
+  .clear-favs-btn {
+    padding: 5px 12px; border-radius: 20px; border: 1px solid #ff446644; background: transparent;
+    color: #ff4466; font-size: 10px; cursor: pointer; font-family: 'Rajdhani', sans-serif;
+    transition: all 0.2s;
+  }
+  .clear-favs-btn:active { background: #ff446615; }
+  .favs-list { display: flex; flex-direction: column; gap: 8px; }
+  .fav-item {
+    background: #12122066; border: 1px solid #2e2e5540; border-radius: 12px;
+    padding: 12px 46px 12px 14px; position: relative; font-size: 15px;
+    word-break: break-word; animation: fadeUp 0.3s ease both;
+  }
+  .fav-remove {
+    position: absolute; right: 10px; top: 50%; transform: translateY(-50%);
+    background: none; border: none; color: var(--muted); font-size: 16px; cursor: pointer;
+    width: 28px; height: 28px; display: flex; align-items: center; justify-content: center;
+    border-radius: 50%;
+  }
+  .fav-remove:active { color: var(--red); }
+
+  /* TOAST */
+  .toast {
+    position: fixed; bottom: 30px; left: 50%; transform: translateX(-50%) translateY(20px);
+    background: linear-gradient(135deg, #1a1a2e, #2a1a3e);
+    border: 1px solid var(--gold); border-radius: 30px;
+    padding: 12px 22px; font-size: 13px; font-weight: 600;
+    color: var(--gold); letter-spacing: 1px;
+    box-shadow: 0 4px 24px #00000088, 0 0 20px #f5c84230;
+    z-index: 999; opacity: 0; pointer-events: none;
+    transition: all 0.35s cubic-bezier(.4,2,.6,1);
+    display: flex; align-items: center; gap: 8px; white-space: nowrap;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  /* HISTORY */
+  .history-section { width: calc(100% - 32px); max-width: 480px; margin: 20px auto 0; }
+  .history-title { font-family: 'Orbitron', sans-serif; font-size: 10px; font-weight: 700; color: var(--cyan); letter-spacing: 3px; margin-bottom: 12px; }
+  .history-chips { display: flex; flex-wrap: wrap; gap: 7px; }
+  .history-chip {
+    padding: 7px 14px; border-radius: 30px; font-size: 12px; font-weight: 600;
+    border: 1px solid #2e2e55; background: #0d0d1f; color: var(--muted);
+    cursor: pointer; transition: all 0.2s; font-family: 'Rajdhani', sans-serif;
+  }
+  .history-chip:active { border-color: var(--cyan); color: var(--cyan); }
+
+  /* EMPTY STATE */
+  .empty-state {
+    text-align: center; padding: 40px 20px;
+    color: var(--muted); font-size: 13px; letter-spacing: 1px;
+  }
+  .empty-icon { font-size: 40px; margin-bottom: 12px; opacity: 0.5; display: block; }
+
+  /* FOOTER */
+  .footer {
+    margin-top: 36px; text-align: center;
+    font-size: 11px; color: #30305a; letter-spacing: 2px; padding: 0 20px 10px;
+  }
+  .footer span { color: #50507a; }
+
+  /* SKELETON LOADER */
+  .skeleton {
+    background: linear-gradient(90deg, #1a1a2e 25%, #2a2a4a 50%, #1a1a2e 75%);
+    background-size: 200% 100%;
+    animation: skeletonAnim 1.5s ease infinite;
+    border-radius: 8px; height: 20px; margin-bottom: 8px;
+  }
+  @keyframes skeletonAnim {
+    0% { background-position: 200% 0; }
+    100% { background-position: -200% 0; }
+  }
+  .skeleton-card {
+    background: #12122066; border: 1px solid #2e2e5530;
+    border-radius: 16px; padding: 16px;
+  }
+
+  /* SCROLLBAR */
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: #2e2e55; border-radius: 4px; }
+
+  /* PULSE RING on generate */
+  .pulse-ring {
+    position: absolute; inset: 0; border-radius: 14px;
+    box-shadow: 0 0 0 0 #f5c84260;
+    animation: pulseRing 0.5s ease-out;
+    pointer-events: none;
+  }
+  @keyframes pulseRing {
+    0% { box-shadow: 0 0 0 0 #f5c84260; }
+    100% { box-shadow: 0 0 0 20px transparent; }
+  }
+
+  .section-divider {
+    width: calc(100% - 32px); max-width: 480px; margin: 16px auto 0;
+    height: 1px; background: linear-gradient(90deg, transparent, #2e2e55, transparent);
+  }
+</style>
+</head>
+<body>
+<div class="bg-layer"></div>
+<div class="stars"></div>
+
+<div class="wrapper">
+
+  <!-- HEADER -->
+  <div class="header">
+    <div class="header-badge">✦ Premium Name Studio ✦</div>
+    <h1>Stylish Names</h1>
+    <div class="header-sub">Transform any name into art</div>
+    <div class="header-line"></div>
+    <div class="dev-badge">Crafted by <span>&nbsp;Waheed</span>&nbsp;⚡</div>
+  </div>
+
+  <!-- MAIN CARD -->
+  <div class="main-card">
+    <div class="input-label">✦ Enter Your Name ✦</div>
+    <div class="input-wrap">
+      <input
+        class="name-input" id="nameInput"
+        type="text" maxlength="30"
+        placeholder="e.g. Ali, Sara, Zain..."
+        autocomplete="off" autocorrect="off" spellcheck="false"
+      >
+      <button class="clear-btn" id="clearBtn" onclick="clearInput()">✕</button>
+    </div>
+    <div class="char-bar">
+      <div class="char-count">Characters: <span id="charCount">0</span>/30</div>
+      <div class="char-count" id="namePreview" style="color:var(--gold)"></div>
+    </div>
+
+    <div class="filter-label">✦ Style Filters</div>
+    <div class="chips-wrap" id="chips">
+      <div class="chip active" data-filter="all" onclick="setFilter(this,'all')">All Styles</div>
+      <div class="chip" data-filter="unicode" onclick="setFilter(this,'unicode')">Unicode</div>
+      <div class="chip" data-filter="fancy" onclick="setFilter(this,'fancy')">Fancy</div>
+      <div class="chip" data-filter="bold" onclick="setFilter(this,'bold')">Bold</div>
+      <div class="chip" data-filter="cursive" onclick="setFilter(this,'cursive')">Cursive</div>
+      <div class="chip" data-filter="bubble" onclick="setFilter(this,'bubble')">Bubble</div>
+      <div class="chip" data-filter="symbols" onclick="setFilter(this,'symbols')">Symbols</div>
+    </div>
+
+    <button class="gen-btn" id="genBtn" onclick="generate()">
+      <div class="btn-inner">
+        <span class="btn-icon">✦</span>
+        <span class="btn-text">Generate Stylish Names</span>
+      </div>
+    </button>
+
+    <div class="stats-row" id="statsRow" style="display:none">
+      <div class="stat-chip">
+        <div class="stat-num" id="statCount">0</div>
+        <div class="stat-lbl">GENERATED</div>
+      </div>
+      <div class="stat-chip">
+        <div class="stat-num" id="statFavs">0</div>
+        <div class="stat-lbl">FAVORITES</div>
+      </div>
+      <div class="stat-chip">
+        <div class="stat-num" id="statHistory">0</div>
+        <div class="stat-lbl">HISTORY</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- OUTPUT -->
+  <div class="output-section" id="outputSection" style="display:none">
+    <div class="output-header">
+      <div class="output-title">✦ Results</div>
+      <button class="copy-all-btn" onclick="copyAll()">⧉ Copy All</button>
+    </div>
+    <div class="output-grid" id="outputGrid"></div>
+  </div>
+
+  <!-- FAVORITES -->
+  <div class="favs-section" id="favsSection" style="display:none">
+    <div class="section-divider" style="margin:0 0 16px 0;width:100%"></div>
+    <div class="favs-header">
+      <div class="favs-title">♥ Favorites</div>
+      <button class="clear-favs-btn" onclick="clearFavs()">Clear All</button>
+    </div>
+    <div class="favs-list" id="favsList"></div>
+  </div>
+
+  <!-- HISTORY -->
+  <div class="history-section" id="historySection" style="display:none">
+    <div class="section-divider" style="margin:0 0 16px 0;width:100%"></div>
+    <div class="history-title">◈ Recent Searches</div>
+    <div class="history-chips" id="historyChips"></div>
+  </div>
+
+  <div class="footer">
+    ✦ Made with ♥ by <span>Waheed</span> ✦
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast">✔ Copied!</div>
+
+<script>
+let activeFilter = 'all';
+let favorites = JSON.parse(localStorage.getItem('snFavs') || '[]');
+let history = JSON.parse(localStorage.getItem('snHistory') || '[]');
+let lastResults = [];
+
+const input = document.getElementById('nameInput');
+const clearBtn = document.getElementById('clearBtn');
+const charCount = document.getElementById('charCount');
+const namePreview = document.getElementById('namePreview');
+
+input.addEventListener('input', () => {
+  const v = input.value;
+  charCount.textContent = v.length;
+  clearBtn.classList.toggle('show', v.length > 0);
+  namePreview.textContent = v.length > 0 ? `"${v}"` : '';
+});
+input.addEventListener('keydown', e => { if (e.key === 'Enter') generate(); });
+
+function clearInput() {
+  input.value = '';
+  charCount.textContent = '0';
+  namePreview.textContent = '';
+  clearBtn.classList.remove('show');
+  input.focus();
+}
+
+function setFilter(el, f) {
+  activeFilter = f;
+  document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+  el.classList.add('active');
+  if (lastResults.length) renderResults(lastResults);
+}
+
+// === STYLISH NAME GENERATORS ===
+const converters = {
+  'Math Bold': s => s.split('').map(c => {
+    if (c >= 'A' && c <= 'Z') return String.fromCodePoint(0x1D400 + c.charCodeAt(0) - 65);
+    if (c >= 'a' && c <= 'z') return String.fromCodePoint(0x1D41A + c.charCodeAt(0) - 97);
+    if (c >= '0' && c <= '9') return String.fromCodePoint(0x1D7CE + c.charCodeAt(0) - 48);
+    return c;
+  }).join(''),
+
+  'Math Italic': s => s.split('').map(c => {
+    if (c === 'h') return '\u210E';
+    if (c >= 'A' && c <= 'Z') return String.fromCodePoint(0x1D434 + c.charCodeAt(0) - 65);
+    if (c >= 'a' && c <= 'z') return String.fromCodePoint(0x1D44E + c.charCodeAt(0) - 97);
+    return c;
+  }).join(''),
+
+  'Bold Italic': s => s.split('').map(c => {
+    if (c >= 'A' && c <= 'Z') return String.fromCodePoint(0x1D468 + c.charCodeAt(0) - 65);
+    if (c >= 'a' && c <= 'z') return String.fromCodePoint(0x1D482 + c.charCodeAt(0) - 97);
+    return c;
+  }).join(''),
+
+  'Script Cursive': s => {
+    const map = {A:'𝒜',B:'ℬ',C:'𝒞',D:'𝒟',E:'ℰ',F:'ℱ',G:'𝒢',H:'ℋ',I:'ℐ',J:'𝒥',K:'𝒦',L:'ℒ',M:'ℳ',N:'𝒩',O:'𝒪',P:'𝒫',Q:'𝒬',R:'ℛ',S:'𝒮',T:'𝒯',U:'𝒰',V:'𝒱',W:'𝒲',X:'𝒳',Y:'𝒴',Z:'𝒵',a:'𝒶',b:'𝒷',c:'𝒸',d:'𝒹',e:'ℯ',f:'𝒻',g:'ℊ',h:'𝒽',i:'𝒾',j:'𝒿',k:'𝓀',l:'𝓁',m:'𝓂',n:'𝓃',o:'ℴ',p:'𝓅',q:'𝓆',r:'𝓇',s:'𝓈',t:'𝓉',u:'𝓊',v:'𝓋',w:'𝓌',x:'𝓍',y:'𝓎',z:'𝓏'};
+    return s.split('').map(c => map[c] || c).join('');
+  },
+
+  'Bold Script': s => s.split('').map(c => {
+    if (c >= 'A' && c <= 'Z') return String.fromCodePoint(0x1D4D0 + c.charCodeAt(0) - 65);
+    if (c >= 'a' && c <= 'z') return String.fromCodePoint(0x1D4EA + c.charCodeAt(0) - 97);
+    return c;
+  }).join(''),
+
+  'Fraktur': s => {
+    const map = {A:'𝔄',B:'𝔅',C:'ℭ',D:'𝔇',E:'𝔈',F:'𝔉',G:'𝔊',H:'ℌ',I:'ℑ',J:'𝔍',K:'𝔎',L:'𝔏',M:'𝔐',N:'𝔑',O:'𝔒',P:'𝔓',Q:'𝔔',R:'ℜ',S:'𝔖',T:'𝔗',U:'𝔘',V:'𝔙',W:'𝔚',X:'𝔛',Y:'𝔜',Z:'ℨ',a:'𝔞',b:'𝔟',c:'𝔠',d:'𝔡',e:'𝔢',f:'𝔣',g:'𝔤',h:'𝔥',i:'𝔦',j:'𝔧',k:'𝔨',l:'𝔩',m:'𝔪',n:'𝔫',o:'𝔬',p:'𝔭',q:'𝔮',r:'𝔯',s:'𝔰',t:'𝔱',u:'𝔲',v:'𝔳',w:'𝔴',x:'𝔵',y:'𝔶',z:'𝔷'};
+    return s.split('').map(c => map[c] || c).join('');
+  },
+
+  'Circled': s => s.split('').map(c => {
+    if (c >= 'A' && c <= 'Z') return String.fromCodePoint(0x24B6 + c.charCodeAt(0) - 65);
+    if (c >= 'a' && c <= 'z') return String.fromCodePoint(0x24D0 + c.charCodeAt(0) - 97);
+    if (c >= '1' && c <= '9') return String.fromCodePoint(0x2460 + c.charCodeAt(0) - 49);
+    if (c === '0') return '⓪';
+    return c;
+  }).join(''),
+
+  'Squared': s => s.split('').map(c => {
+    if (c >= 'A' && c <= 'Z') return String.fromCodePoint(0x1F130 + c.charCodeAt(0) - 65);
+    if (c >= 'a' && c <= 'z') return String.fromCodePoint(0x1F130 + c.charCodeAt(0) - 97);
+    return c;
+  }).join(''),
+
+  'Double Struck': s => s.split('').map(c => {
+    if (c >= 'A' && c <= 'Z') return String.fromCodePoint(0x1D538 + c.charCodeAt(0) - 65);
+    if (c >= 'a' && c <= 'z') return String.fromCodePoint(0x1D552 + c.charCodeAt(0) - 97);
+    if (c >= '0' && c <= '9') return String.fromCodePoint(0x1D7D8 + c.charCodeAt(0) - 48);
+    return c;
+  }).join(''),
+
+  'Small Caps': s => {
+    const map = {a:'ᴀ',b:'ʙ',c:'ᴄ',d:'ᴅ',e:'ᴇ',f:'ꜰ',g:'ɢ',h:'ʜ',i:'ɪ',j:'ᴊ',k:'ᴋ',l:'ʟ',m:'ᴍ',n:'ɴ',o:'ᴏ',p:'ᴘ',q:'ǫ',r:'ʀ',s:'ꜱ',t:'ᴛ',u:'ᴜ',v:'ᴠ',w:'ᴡ',x:'x',y:'ʏ',z:'ᴢ'};
+    return s.split('').map(c => map[c.toLowerCase()] || c).join('');
+  },
+
+  'Superscript': s => {
+    const map = {a:'ᵃ',b:'ᵇ',c:'ᶜ',d:'ᵈ',e:'ᵉ',f:'ᶠ',g:'ᵍ',h:'ʰ',i:'ⁱ',j:'ʲ',k:'ᵏ',l:'ˡ',m:'ᵐ',n:'ⁿ',o:'ᵒ',p:'ᵖ',q:'𝆏',r:'ʳ',s:'ˢ',t:'ᵗ',u:'ᵘ',v:'ᵛ',w:'ʷ',x:'ˣ',y:'ʸ',z:'ᶻ'};
+    return s.split('').map(c => map[c.toLowerCase()] || c).join('');
+  },
+
+  'Upside Down': s => {
+    const map = {a:'ɐ',b:'q',c:'ɔ',d:'p',e:'ǝ',f:'ɟ',g:'ɓ',h:'ɥ',i:'ᵻ',j:'ɾ',k:'ʞ',l:'l',m:'ɯ',n:'u',o:'o',p:'d',q:'b',r:'ɹ',s:'s',t:'ʇ',u:'n',v:'ʌ',w:'ʍ',x:'x',y:'ʎ',z:'z',A:'∀',B:'ᗺ',C:'Ɔ',D:'ᗡ',E:'Ǝ',F:'Ⅎ',G:'⅁',H:'H',I:'I',J:'ɾ',K:'ʞ',L:'˥',M:'W',N:'N',O:'O',P:'Ԁ',Q:'Q',R:'ᴚ',S:'S',T:'⊥',U:'∩',V:'Λ',W:'M',X:'X',Y:'⅄',Z:'Z'};
+    return s.split('').reverse().map(c => map[c] || c).join('');
+  },
+
+  'Bubble Text': s => {
+    const upper = 'ⒶⒷⒸⒹⒺⒻⒼⒽⒾⒿⓀⓁⓂⓃⓄⓅⓆⓇⓈⓉⓊⓋⓌⓍⓎⓏ';
+    const lower = 'ⓐⓑⓒⓓⓔⓕⓖⓗⓘⓙⓚⓛⓜⓝⓞⓟⓠⓡⓢⓣⓤⓥⓦⓧⓨⓩ';
+    return s.split('').map(c => {
+      if (c >= 'A' && c <= 'Z') return upper[c.charCodeAt(0)-65];
+      if (c >= 'a' && c <= 'z') return lower[c.charCodeAt(0)-97];
+      return c;
+    }).join('');
+  },
+
+  '★ Star Decorated': s => `★彡 ${s} 彡★`,
+  '꧁ Crown ꧂': s => `꧁༺${s.toUpperCase()}༻꧂`,
+  '⚡ Lightning': s => `⚡${s.split('').join('⚡')}⚡`,
+  '꩜ Vortex': s => `꩜彡【${s}】彡꩜`,
+  '✿ Floral': s => `✿.｡.:* ${s} *.:｡.✿`,
+  '🔥 Fire': s => `🔥${s.toUpperCase()}🔥`,
+  '💎 Diamond': s => `💎${s.split(' ').map(w=>w.charAt(0).toUpperCase()+w.slice(1)).join(' ')}💎`,
+  '【 Box Style 】': s => `【${s}】`,
+  '「 Japanese 」': s => `「${s}」`,
+  '⋆ Dotted ⋆': s => `⋆｡°${s}°｡⋆`,
+  'Z͓̽a͓̽l͓̽g͓̽o͓̽': s => {
+    const above = ['̈','̃','̂','̌','̄','̅','̊','̋'];
+    const below = ['̤','̠','̲','̣','̥','̦'];
+    return s.split('').map(c => {
+      if (c === ' ') return ' ';
+      let r = c;
+      r += above[Math.floor(Math.random()*above.length)];
+      r += below[Math.floor(Math.random()*below.length)];
+      return r;
+    }).join('');
+  },
+  'ꜱᴘᴀᴄᴇᴅ': s => s.split('').join(' '),
+  'D̲o̲u̲b̲l̲e̲ Line': s => s.split('').map(c => c + (c !== ' ' ? '\u0332' : '')).join(''),
+  'Ŝŧřïkêthrough': s => s.split('').map(c => c + (c !== ' ' ? '\u0336' : '')).join(''),
+  '꙰ Ancient': s => `꙰ ${s.toUpperCase().split('').join(' ꙰ ')} ꙰`,
+  'ᗯᗩᐯY': s => s.split('').map((c,i) => i%2===0?c.toUpperCase():c.toLowerCase()).join(''),
+  '░▒▓ BLOCK': s => `░▒▓ ${s.toUpperCase()} ▓▒░`,
+  'ιnverтed case': s => s.split('').map(c => c === c.toUpperCase() ? c.toLowerCase() : c.toUpperCase()).join(''),
+};
+
+const filterMap = {
+  unicode: ['Math Bold','Math Italic','Bold Italic','Double Struck','Circled','Squared','Bubble Text'],
+  fancy: ['Script Cursive','Bold Script','Fraktur','꧁ Crown ꧂','★ Star Decorated','꩜ Vortex','✿ Floral','⋆ Dotted ⋆','꙰ Ancient','【 Box Style 】','「 Japanese 」'],
+  bold: ['Math Bold','Bold Italic','Bold Script','🔥 Fire','💎 Diamond','░▒▓ BLOCK'],
+  cursive: ['Script Cursive','Bold Script','Fraktur'],
+  bubble: ['Bubble Text','Circled','Squared','⚡ Lightning'],
+  symbols: ['★ Star Decorated','꧁ Crown ꧂','⚡ Lightning','꩜ Vortex','✿ Floral','🔥 Fire','💎 Diamond','【 Box Style 】','「 Japanese 」','⋆ Dotted ⋆','꙰ Ancient','░▒▓ BLOCK'],
+};
+
+const typeColors = {
+  unicode: '#00e5ff', fancy: '#a855f7', bold: '#f5c842',
+  cursive: '#ff79c6', bubble: '#39ff7a', symbols: '#ff4466',
+};
+
+function getStyleCategory(name) {
+  for (const [cat, names] of Object.entries(filterMap)) {
+    if (names.includes(name)) return cat;
+  }
+  return 'unicode';
+}
+
+function generate() {
+  const name = input.value.trim();
+  if (!name) { showToast('⚠ Please enter a name first'); return; }
+
+  // History
+  if (!history.includes(name)) {
+    history.unshift(name);
+    if (history.length > 10) history.pop();
+    localStorage.setItem('snHistory', JSON.stringify(history));
+    renderHistory();
+  }
+
+  const btn = document.getElementById('genBtn');
+  btn.classList.add('loading');
+  btn.querySelector('.btn-text').textContent = 'Generating';
+  btn.querySelector('.btn-icon').style.animation = 'spin 0.4s linear infinite';
+
+  setTimeout(() => {
+    btn.classList.remove('loading');
+    btn.querySelector('.btn-text').textContent = 'Generate Stylish Names';
+    btn.querySelector('.btn-icon').style.animation = '';
+
+    const keys = Object.keys(converters);
+    let filteredKeys = activeFilter === 'all' ? keys : keys.filter(k => (filterMap[activeFilter] || []).includes(k));
+    if (!filteredKeys.length) filteredKeys = keys;
+
+    lastResults = filteredKeys.map(k => ({ style: k, text: converters[k](name), cat: getStyleCategory(k) }));
+    renderResults(lastResults);
+
+    document.getElementById('statsRow').style.display = 'flex';
+    document.getElementById('statCount').textContent = lastResults.length;
+    updateStats();
+
+    document.getElementById('outputSection').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }, 700);
+}
+
+function renderResults(results) {
+  const grid = document.getElementById('outputGrid');
+  grid.innerHTML = '';
+  document.getElementById('outputSection').style.display = 'block';
+
+  results.forEach((r, i) => {
+    const isFaved = favorites.includes(r.text);
+    const cat = r.cat;
+    const color = typeColors[cat] || '#fff';
+    const div = document.createElement('div');
+    div.className = 'output-card';
+    div.style.animationDelay = `${i * 0.04}s`;
+    div.innerHTML = `
+      <div class="card-type-badge">
+        <span class="type-dot" style="background:${color}"></span>
+        ${r.style}
+      </div>
+      <div class="name-text" style="color:${color}">${escapeHtml(r.text)}</div>
+      <div class="card-actions">
+        <button class="copy-one-btn" onclick="copyOne('${escapeAttr(r.text)}', this)" title="Copy">⧉</button>
+        <button class="fav-btn ${isFaved?'faved':''}" onclick="toggleFav('${escapeAttr(r.text)}', this)" title="Favorite">♥</button>
+      </div>
+    `;
+    grid.appendChild(div);
+  });
+}
+
+function copyOne(text, btn) {
+  navigator.clipboard.writeText(text).then(() => {
+    showToast('✔ Copied!');
+    btn.textContent = '✔';
+    setTimeout(() => btn.textContent = '⧉', 1200);
+  }).catch(() => fallbackCopy(text));
+}
+
+function copyAll() {
+  const all = lastResults.map(r => r.text).join('\n');
+  navigator.clipboard.writeText(all).then(() => {
+    showToast(`✔ Copied ${lastResults.length} names!`);
+  }).catch(() => fallbackCopy(all));
+}
+
+function fallbackCopy(text) {
+  const ta = document.createElement('textarea');
+  ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+  document.body.appendChild(ta); ta.select();
+  document.execCommand('copy');
+  document.body.removeChild(ta);
+  showToast('✔ Copied!');
+}
+
+function toggleFav(text, btn) {
+  const idx = favorites.indexOf(text);
+  if (idx === -1) {
+    favorites.push(text);
+    btn.classList.add('faved');
+    showToast('♥ Added to favorites!');
+  } else {
+    favorites.splice(idx, 1);
+    btn.classList.remove('faved');
+    showToast('✕ Removed from favorites');
+  }
+  localStorage.setItem('snFavs', JSON.stringify(favorites));
+  renderFavs();
+  updateStats();
+}
+
+function renderFavs() {
+  const sec = document.getElementById('favsSection');
+  const list = document.getElementById('favsList');
+  if (!favorites.length) { sec.style.display = 'none'; return; }
+  sec.style.display = 'block';
+  list.innerHTML = favorites.map((f, i) => `
+    <div class="fav-item" style="animation-delay:${i*0.04}s">
+      ${escapeHtml(f)}
+      <button class="fav-remove" onclick="removeFav(${i})">✕</button>
+    </div>
+  `).join('');
+}
+
+function removeFav(i) {
+  favorites.splice(i, 1);
+  localStorage.setItem('snFavs', JSON.stringify(favorites));
+  renderFavs(); updateStats();
+  // Update heart buttons in grid
+  if (lastResults.length) renderResults(lastResults);
+}
+
+function clearFavs() {
+  favorites = [];
+  localStorage.setItem('snFavs', JSON.stringify(favorites));
+  renderFavs(); updateStats();
+  if (lastResults.length) renderResults(lastResults);
+  showToast('✕ Favorites cleared');
+}
+
+function renderHistory() {
+  const sec = document.getElementById('historySection');
+  const chips = document.getElementById('historyChips');
+  if (!history.length) { sec.style.display = 'none'; return; }
+  sec.style.display = 'block';
+  chips.innerHTML = history.map(h => `
+    <div class="history-chip" onclick="useHistory('${escapeAttr(h)}')">${escapeHtml(h)}</div>
+  `).join('');
+  document.getElementById('statHistory').textContent = history.length;
+}
+
+function useHistory(name) {
+  input.value = name;
+  charCount.textContent = name.length;
+  namePreview.textContent = `"${name}"`;
+  clearBtn.classList.add('show');
+  generate();
+}
+
+function updateStats() {
+  document.getElementById('statFavs').textContent = favorites.length;
+  document.getElementById('statHistory').textContent = history.length;
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(window._toastTimer);
+  window._toastTimer = setTimeout(() => t.classList.remove('show'), 2000);
+}
+
+function escapeHtml(s) {
+  return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+function escapeAttr(s) {
+  return s.replace(/\\/g,'\\\\').replace(/'/g,"\\'");
+}
+
+// Init
+renderFavs();
+renderHistory();
+updateStats();
+if (favorites.length || history.length) {
+  document.getElementById('statsRow').style.display = 'flex';
+}
+</script>
+</body>
+</html>
